@@ -6,6 +6,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
@@ -13,6 +14,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -33,8 +35,8 @@ public final class Gameplay {
         ItemStack stack = event.getItemStack();
         if (!(stack.getItem() instanceof Pickaxe tool)) return;
         int gold = GOLD.level(stack), speed = REDSTONE.level(stack);
-        if (tool.full || gold > 0) event.addModifier(Attributes.ATTACK_DAMAGE,
-            new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, tool.full ? 2047 : Math.min(2047, 4 + Math.pow(2, 1 << (gold - 1))),
+        if (!tool.full && gold > 0) event.addModifier(Attributes.ATTACK_DAMAGE,
+            new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, Math.min(2047, 4 + Math.pow(2, 1 << (gold - 1))),
                 AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
         if (tool.full || speed > 0) event.addModifier(Attributes.ATTACK_SPEED,
             new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, tool.full ? 32 : 1 << speed,
@@ -145,10 +147,24 @@ public final class Gameplay {
         }
     }
 
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void voidDamage(LivingDamageEvent.Pre event) {
+        if (event.getSource() instanceof VoidStrike)
+            event.setNewDamage(PortRules.voidDamage(event.getOriginalDamage(), event.getNewDamage(),
+                event.getEntity().getAbsorptionAmount()));
+    }
+
+    @SubscribeEvent
+    public static void normalHit(LivingDamageEvent.Post event) {
+        if (event.getNewDamage() > 0 && event.getSource().is(DamageTypes.PLAYER_ATTACK)
+                && event.getSource().getDirectEntity() instanceof ServerPlayer player
+                && player.getMainHandItem().is(SMALL.get())) Pickaxe.playSuccess(player);
+    }
+
     static void strike(ServerPlayer player, Mob mob) {
         if (mob.isAlive() && !(mob instanceof LoliMob)) {
             mob.invulnerableTime = 0;
-            mob.hurt(player.damageSources().playerAttack(player), Float.MAX_VALUE);
+            VoidStrike.hit(player, mob);
         }
     }
     static int attack(ServerPlayer player, int range, boolean facing) {
