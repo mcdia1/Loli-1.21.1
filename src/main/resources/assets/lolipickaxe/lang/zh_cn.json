@@ -107,6 +107,7 @@
   "key.lolipickaxe.missing": "需要储存容量升级",
   "key.lolipickaxe.count": "攻击了 %s 个生物",
   "key.lolipickaxe.bad_altar": "祭坛结构不完整或受保护",
+  "key.lolipickaxe.void_damage": "∞ 虚空伤害",
   "key.lolipickaxe.hint": "右键切换范围，潜行右键范围攻击",
   "key.lolipickaxe.deny": "目的地不可用",
   "key.lolipickaxe.auto": "自动收纳",

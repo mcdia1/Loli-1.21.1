@@ -46,10 +46,10 @@ public final class Combat {
             return disconnect(source, target);
         }
         if (!Pickaxe.enabled(stack, "pvp")) return false;
-        return target.hurt(source.damageSources().playerAttack(source), Float.MAX_VALUE);
+        return VoidStrike.hit(source, target);
     }
 
-    // Use the server's death event so normal PvP protections and totems still apply.
+    // Only run post-kill actions after the server has accepted the damage.
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void death(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer target)

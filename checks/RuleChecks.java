@@ -4,6 +4,15 @@ import java.util.Random;
 
 public final class RuleChecks {
     public static void main(String[] args) {
+        for (float absorption : new float[]{0F, 20F, Float.MAX_VALUE}) {
+            float amount = PortRules.voidDamage(Float.MAX_VALUE, Float.MAX_VALUE, absorption);
+            assert amount == Float.POSITIVE_INFINITY;
+            assert Math.max(0F, 20F - (amount - absorption)) == 0F;
+        }
+        assert PortRules.voidDamage(Float.MAX_VALUE, 0F, 0F) == 0F;
+        assert PortRules.voidDamage(Float.MAX_VALUE, 5F, 0F) == 5F;
+        assert PortRules.voidDamage(Float.MAX_VALUE, Float.MAX_VALUE, Float.POSITIVE_INFINITY) == Float.MAX_VALUE;
+        System.out.println("Void damage, absorption and damage reductions OK");
         for (int max = 0; max <= 10; max++) {
             for (int current = 0; current <= max; current++) {
                 assert PortRules.nextRadius(current, max) == (current < max ? current + 1 : 0);

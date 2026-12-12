@@ -1,16 +1,20 @@
 package com.anotherstar.lolipickaxe;
 
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
@@ -22,10 +26,24 @@ import static com.anotherstar.lolipickaxe.LoliPickaxe.*;
 import static com.anotherstar.lolipickaxe.Addon.*;
 
 final class Pickaxe extends Item {
+    private static final Map<ServerPlayer, Integer> LAST_SOUND = new WeakHashMap<>();
     final boolean full;
     Pickaxe(boolean full) {
         super(new Properties().stacksTo(1).fireResistant());
         this.full = full;
+    }
+
+    // Only the user hears the clip. Multiple targets in one tick share a single playback.
+    static void playSuccess(ServerPlayer player) {
+        int tick = player.tickCount;
+        Integer last = LAST_SOUND.put(player, tick);
+        if (last != null && last == tick) return;
+        var sound = SUCCESS.get();
+        if (last != null && tick - last <= 5 * 20 + 1) {
+            // Restart the five-second clip instead of layering it during continuous mining.
+            player.connection.send(new ClientboundStopSoundPacket(sound.getLocation(), SoundSource.BLOCKS));
+        }
+        player.playNotifySound(sound, SoundSource.BLOCKS, 1F, 1F);
     }
 
     static CompoundTag data(ItemStack stack) {
@@ -121,7 +139,7 @@ final class Pickaxe extends Item {
                 edit(tool, tag -> tag.putInt("range", next));
                 player.displayClientMessage(range(tool), true);
             }
-            level.playSound(null, user.blockPosition(), SUCCESS.get(), SoundSource.PLAYERS, .6F, 1);
+            playSuccess(player);
         }
         return InteractionResultHolder.sidedSuccess(tool, level.isClientSide);
     }
@@ -132,8 +150,11 @@ final class Pickaxe extends Item {
                 Combat.attackPlayer(source, other, true);
             return true;
         }
-        if (!(target instanceof Mob mob)) return false;
-        if (player instanceof ServerPlayer server) Gameplay.strike(server, mob);
+        if (!(target instanceof LivingEntity || target instanceof EnderDragonPart)) return false;
+        if (player instanceof ServerPlayer server) {
+            if (target instanceof Mob mob) Gameplay.strike(server, mob);
+            else VoidStrike.hit(server, target);
+        }
         return true;
     }
     @Override public boolean onDroppedByPlayer(ItemStack stack, Player player) {
@@ -150,6 +171,7 @@ final class Pickaxe extends Item {
     }
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         if (full && data(stack).contains("ownerName")) lines.add(text("owner", data(stack).getString("ownerName")));
+        if (full) lines.add(text("void_damage"));
         lines.add(range(stack));
         lines.add(text("hint"));
         if (!full) for (Addon a : values()) {

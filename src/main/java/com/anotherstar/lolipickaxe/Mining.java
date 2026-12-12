@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.*;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import static com.anotherstar.lolipickaxe.LoliPickaxe.*;
 
 public final class Mining {
@@ -26,6 +27,13 @@ public final class Mining {
             event.setCanceled(true);
             p.gameMode.destroyBlock(pos);
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void breakSound(BlockEvent.BreakEvent event) {
+        if (event.getPlayer() instanceof ServerPlayer player && !MINING.contains(player)
+                && !event.getState().isAir() && player.getMainHandItem().getItem() instanceof Pickaxe)
+            Pickaxe.playSuccess(player);
     }
 
     static void area(ServerPlayer p, ItemStack tool, BlockPos origin) {

@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'com.anotherstar'
-version = '1.21.1-2.1.1-extended'
+version = '1.21.1-2.1.2-extended'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 java.withSourcesJar()
 neoForge {

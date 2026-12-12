@@ -85,7 +85,18 @@ tasks.register('resourceChecks') {
             println "Verified ${checkedSprites.size()} item and block sprites in the built JAR"
             assert recipes == 149 && pairs == 64
             assert (0..9).every { paths.contains(assets + "lolicards/${it}.png") }
-            assert ['lolirecord','lolisuccess'].every { paths.contains(assets + 'sounds/' + it + '.ogg') }
+            def sounds = json(assets + 'sounds.json')
+            assert sounds.lolisuccess.sounds == ['lolipickaxe:lolisuccess']
+            for (name in ['lolisuccess', 'lolirecord']) {
+                def ogg = jar.getEntry(assets + 'sounds/' + name + '.ogg')
+                assert ogg != null && ogg.size > 64
+                jar.getInputStream(ogg).withCloseable { stream ->
+                    def header = new String(stream.readNBytes(64), 'ISO-8859-1')
+                    assert header.startsWith('OggS') && header.contains('vorbis')
+                }
+            }
+            assert en['key.lolipickaxe.void_damage']
+            println "Verified success sound mapping and both Ogg Vorbis headers"
             println "Validated $recipes recipes, $pairs reversible tiers, altar, languages, models and assets"
         }
     }

@@ -107,6 +107,7 @@
   "key.lolipickaxe.missing": "Storage upgrade required",
   "key.lolipickaxe.count": "Hit %s entities",
   "key.lolipickaxe.bad_altar": "Altar incomplete or protected",
+  "key.lolipickaxe.void_damage": "∞ Void Damage",
   "key.lolipickaxe.hint": "Use to change area, sneak-use for area attack",
   "key.lolipickaxe.deny": "Destination unavailable",
   "key.lolipickaxe.auto": "Auto collect",

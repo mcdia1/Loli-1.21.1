@@ -12,6 +12,12 @@ final class PortRules {
         return width > 0 && height > 0 && width <= 4096 && height <= 4096 && (long)width * height <= 8388608;
     }
 
+    static float voidDamage(float original, float remaining, float absorption) {
+        // Respect reductions from other mods. Avoid infinity minus infinity at absorption.
+        return remaining > 0 && remaining == original && Float.isFinite(absorption)
+            ? Float.POSITIVE_INFINITY : remaining;
+    }
+
     static int nextRadius(int current, int max) {
         return (Math.clamp(current, 0, max) + 1) % (max + 1);
     }

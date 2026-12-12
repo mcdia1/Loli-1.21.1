@@ -1,8 +1,8 @@
 # LoliPickaxe Extended · Minecraft 1.21.1 / NeoForge
 
-基于 [IslenautsGK/LoliPickaxe 1.2.16f](https://github.com/IslenautsGK/LoliPickaxe/tree/c9a01e493cc7c8c265837b2d43f29a28a61d59fa) 的非官方移植。原作者 Is_GK。扩展版 2.1.1-extended，2026-12-12。
+基于 [IslenautsGK/LoliPickaxe 1.2.16f](https://github.com/IslenautsGK/LoliPickaxe/tree/c9a01e493cc7c8c265837b2d43f29a28a61d59fa) 的非官方移植。原作者 Is_GK。扩展版 2.1.2-extended，2026-12-12。
 
-[下载模组 JAR](./dist/LoliPickaxe-1.21.1-2.1.1-extended.jar) · [SHA-256](./dist/SHA256SUMS) · [祭坛图纸](./src/main/resources/assets/lolipickaxe/lolicards/1.png)
+[下载模组 JAR](./dist/LoliPickaxe-1.21.1-2.1.2-extended.jar) · [SHA-256](./dist/SHA256SUMS) · [祭坛图纸](./src/main/resources/assets/lolipickaxe/lolicards/1.png)
 
 ## 与 2.0.0 的区别
 
@@ -16,7 +16,11 @@
 
 ## 安装
 
-本次补丁修复了物品和方块贴图在 1.21.1 图集中缺失的问题。升级时请移除旧版模组 JAR，再放入新文件。
+攻击命中和挖掘时会为操作者播放原版 `lolisuccess` 音效。范围操作只响一次，连续操作不会叠音。音量由游戏中的“方块”滑块控制。
+
+氪金萝莉对生物的直接攻击、方向攻击、范围攻击、光环和反击使用原版虚空伤害（`minecraft:out_of_world`），伤害值为 ∞，保留攻击者归属。原版不死图腾无法抵挡虚空伤害。服务器 PvP 设置和模组的目标限制继续生效，其他模组仍可取消或调整伤害。普通萝莉保留金升级的伤害曲线。
+
+本版包含上一版的贴图修复。升级时请移除旧版模组 JAR，再放入新文件。
 
 使用 Java 21、Minecraft **1.21.1** 和 NeoForge **21.1.268**。把上面的 JAR 放进 `mods`。联机时客户端和服务端均需安装相同版本。无需旧版 Forge、IC2、RF 或 JEI。请勿将源码包放进 `mods`。
 
