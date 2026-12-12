@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "lolipickaxe:items/loli_gold_addon"
+    "layer0": "lolipickaxe:item/loli_gold_addon"
   }
 }
