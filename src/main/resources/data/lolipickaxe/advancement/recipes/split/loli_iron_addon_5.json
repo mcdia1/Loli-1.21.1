@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "lolipickaxe:loli_iron_addon_5"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "lolipickaxe:split/loli_iron_addon_5"
+    ]
+  }
+}

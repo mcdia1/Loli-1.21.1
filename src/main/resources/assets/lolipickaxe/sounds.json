@@ -1,0 +1,15 @@
+{
+  "lolisuccess": {
+    "sounds": [
+      "lolipickaxe:lolisuccess"
+    ]
+  },
+  "lolirecord": {
+    "sounds": [
+      {
+        "name": "lolipickaxe:lolirecord",
+        "stream": true
+      }
+    ]
+  }
+}

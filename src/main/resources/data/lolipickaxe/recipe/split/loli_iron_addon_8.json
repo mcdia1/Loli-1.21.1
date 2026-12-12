@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "lolipickaxe:loli_iron_addon_8"
+    }
+  ],
+  "result": {
+    "id": "lolipickaxe:loli_iron_addon_7",
+    "count": 9
+  }
+}

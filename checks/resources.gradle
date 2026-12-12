@@ -1,0 +1,73 @@
+import groovy.json.JsonSlurper
+import java.util.zip.ZipFile
+
+tasks.register('resourceChecks') {
+    def archive = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    inputs.file archive
+    doLast {
+        new ZipFile(archive.get().asFile).withCloseable { jar ->
+            def paths = jar.entries().findAll { !it.directory }*.name as Set
+            def read = { String path ->
+                assert paths.contains(path) : "Missing $path"
+                jar.getInputStream(jar.getEntry(path)).withCloseable { it.getText('UTF-8') }
+            }
+            def json = { String name -> new JsonSlurper().parseText(read(name)) }
+            def assets = 'assets/lolipickaxe/'
+            def data = 'data/lolipickaxe/'
+            def checkItem = { String id ->
+                if (id.startsWith('lolipickaxe:')) {
+                    assert paths.contains(assets + 'models/item/' + id.split(':')[1] + '.json') : id
+                }
+            }
+            assert read('META-INF/neoforge.mods.toml').contains('modId="lolipickaxe"')
+            assert !paths.any { it.startsWith('net/minecraft/') }
+            def altar = read('altar.txt').readLines()
+            assert altar.size() == 63 && altar.every { it ==~ /[.#]{63}/ } && altar[31][31] == '#'
+            def en = json(assets + 'lang/en_us.json')
+            assert en.keySet() == json(assets + 'lang/zh_cn.json').keySet()
+            en.keySet().findAll { it.startsWith('item.lolipickaxe.') && !it.endsWith('.desc') }.each {
+                checkItem('lolipickaxe:' + it.tokenize('.').last())
+            }
+            int recipes = 0
+            int pairs = 0
+            paths.findAll { it.endsWith('.json') }.each { path ->
+                assert path ==~ /[a-z0-9_.\/-]+/
+                def file = json(path)
+                if (path.startsWith(assets + 'models/')) {
+                    if (file.parent?.startsWith('lolipickaxe:'))
+                        assert paths.contains(assets + 'models/' + file.parent.split(':')[1] + '.json')
+                    file.textures?.values()?.each { ref ->
+                        if (ref.startsWith('lolipickaxe:'))
+                            assert paths.contains(assets + 'textures/' + ref.split(':')[1] + '.png')
+                    }
+                }
+                if (path.startsWith(data + 'recipe/')) {
+                    recipes++
+                    if (file.type == 'lolipickaxe:upgrade') return
+                    checkItem(file.result.id)
+                    assert !file.result.containsKey('item')
+                    (file.key?.values() ?: file.ingredients).each { checkItem(it.item) }
+                    if (file.pattern) {
+                        assert file.pattern.size() <= 3
+                        assert file.pattern.every { it.size() == file.pattern.first().size() && it.size() <= 3 }
+                        assert (file.pattern.join('').replace(' ', '').toList() as Set) == file.key.keySet()
+                    }
+                    if (path.contains('/compress/')) {
+                        def split = json(path.replace('/compress/', '/split/'))
+                        assert file.pattern == ['###', '###', '###']
+                        assert split.ingredients.first().item == file.result.id
+                        assert split.result.id == file.key['#'].item && split.result.count == 9
+                        pairs++
+                    }
+                }
+                if (path.startsWith(data + 'advancement/')) {
+                    file.rewards.recipes.each { id -> assert paths.contains(data + 'recipe/' + id.split(':')[1] + '.json') }
+                }
+            }
+            assert recipes == 149 && pairs == 64
+            assert (0..9).every { paths.contains(assets + "lolicards/${it}.png") }
+            assert ['lolirecord','lolisuccess'].every { paths.contains(assets + 'sounds/' + it + '.ogg') }
+            println "Validated $recipes recipes, $pairs reversible tiers, altar, languages, models and assets"
+        }
+    }
+}

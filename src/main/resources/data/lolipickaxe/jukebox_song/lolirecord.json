@@ -1,0 +1,8 @@
+{
+  "sound_event": "lolipickaxe:lolirecord",
+  "description": {
+    "translate": "item.lolipickaxe.loli_record.desc"
+  },
+  "length_in_seconds": 62.165,
+  "comparator_output": 12
+}

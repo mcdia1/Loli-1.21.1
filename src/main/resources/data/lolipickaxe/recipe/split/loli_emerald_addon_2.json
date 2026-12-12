@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "lolipickaxe:loli_emerald_addon_2"
+    }
+  ],
+  "result": {
+    "id": "lolipickaxe:loli_emerald_addon",
+    "count": 9
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "lolipickaxe:loli_card_online",
+  "result": {
+    "count": 1,
+    "id": "lolipickaxe:loli_card_online"
+  },
+  "pattern": [
+    "XXX",
+    "XYX",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:leather"
+    },
+    "Y": {
+      "item": "minecraft:diamond"
+    }
+  }
+}

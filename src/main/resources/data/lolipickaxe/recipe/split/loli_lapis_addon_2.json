@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "lolipickaxe:loli_lapis_addon_2"
+    }
+  ],
+  "result": {
+    "id": "lolipickaxe:loli_lapis_addon",
+    "count": 9
+  }
+}

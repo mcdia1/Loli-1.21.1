@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="GPL-3.0-only"
+
+[[mods]]
+modId="lolipickaxe"
+version="2.0.0"
+displayName="LoliPickaxe"
+authors="Is_GK"
+credits="IslenautsGK/LoliPickaxe, unofficial NeoForge port"
+description="Upgradeable all-in-one tools, portable storage, cards and the Loli altar."
+
+[[dependencies.lolipickaxe]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.lolipickaxe]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "lolipickaxe:loli_diamond_addon",
+  "result": {
+    "count": 1,
+    "id": "lolipickaxe:loli_diamond_addon"
+  },
+  "pattern": [
+    "X"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:diamond"
+    }
+  }
+}

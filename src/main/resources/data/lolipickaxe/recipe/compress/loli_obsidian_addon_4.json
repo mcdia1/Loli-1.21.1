@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "lolipickaxe:loli_obsidian_addon_3"
+    }
+  },
+  "result": {
+    "id": "lolipickaxe:loli_obsidian_addon_4"
+  }
+}

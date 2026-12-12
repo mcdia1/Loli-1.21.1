@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "lolipickaxe:loli_fly_addon",
+  "result": {
+    "count": 1,
+    "id": "lolipickaxe:loli_fly_addon"
+  },
+  "pattern": [
+    "XYX",
+    "YZY",
+    "XYX"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:nether_star"
+    },
+    "Y": {
+      "item": "lolipickaxe:loli_entity_soul_addon_2"
+    },
+    "Z": {
+      "item": "minecraft:elytra"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "lolipickaxe:loli_lapis_addon",
+  "result": {
+    "count": 1,
+    "id": "lolipickaxe:loli_lapis_addon"
+  },
+  "pattern": [
+    "XYX",
+    "YXY",
+    "XYX"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:lapis_lazuli"
+    },
+    "Y": {
+      "item": "minecraft:lapis_block"
+    }
+  }
+}

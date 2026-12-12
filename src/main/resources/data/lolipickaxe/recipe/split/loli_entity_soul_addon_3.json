@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "lolipickaxe:loli_entity_soul_addon_3"
+    }
+  ],
+  "result": {
+    "id": "lolipickaxe:loli_entity_soul_addon_2",
+    "count": 9
+  }
+}

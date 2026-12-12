@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "lolipickaxe:loli_gold_addon_5"
+    }
+  },
+  "result": {
+    "id": "lolipickaxe:loli_gold_addon_6"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "lolipickaxe:loli_redstone_addon",
+  "result": {
+    "count": 1,
+    "id": "lolipickaxe:loli_redstone_addon"
+  },
+  "pattern": [
+    "XYX",
+    "YXY",
+    "XYX"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:redstone"
+    },
+    "Y": {
+      "item": "minecraft:redstone_block"
+    }
+  }
+}

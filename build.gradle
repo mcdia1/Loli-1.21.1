@@ -1,0 +1,33 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+group = 'com.anotherstar'
+version = '1.21.1-2.0.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.withSourcesJar()
+neoForge {
+    version = '21.1.268'
+    mods {
+        lolipickaxe { sourceSet sourceSets.main }
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs.add('-Xlint:deprecation') }
+tasks.withType(Jar).configureEach { from('LICENSE') }
+
+// Keep verification independent of the game bootstrap, client and dedicated server.
+sourceSets {
+    checks {
+        java.srcDir 'checks'
+        compileClasspath = sourceSets.main.output
+        runtimeClasspath = output + compileClasspath
+    }
+}
+tasks.register('ruleChecks', JavaExec) {
+    classpath = sourceSets.checks.runtimeClasspath
+    mainClass = 'com.anotherstar.lolipickaxe.RuleChecks'
+    enableAssertions = true
+}
+tasks.named('check') { dependsOn 'ruleChecks', 'resourceChecks' }
+apply from: 'checks/resources.gradle'
