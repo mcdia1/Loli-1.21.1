@@ -4,7 +4,7 @@ license="GPL-3.0-only"
 
 [[mods]]
 modId="lolipickaxe"
-version="2.1.0-extended"
+version="2.1.1-extended"
 displayName="LoliPickaxe Extended"
 authors="Is_GK"
 credits="IslenautsGK/LoliPickaxe, unofficial NeoForge port"

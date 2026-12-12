@@ -1,5 +1,6 @@
 import groovy.json.JsonSlurper
 import java.util.zip.ZipFile
+import javax.imageio.ImageIO
 
 tasks.register('resourceChecks') {
     def archive = tasks.named('jar', Jar).flatMap { it.archiveFile }
@@ -28,6 +29,20 @@ tasks.register('resourceChecks') {
             en.keySet().findAll { it.startsWith('item.lolipickaxe.') && !it.endsWith('.desc') }.each {
                 checkItem('lolipickaxe:' + it.tokenize('.').last())
             }
+            // Minecraft 1.21.1 stitches the singular item/ and block/ sprite directories.
+            // A PNG can exist inside the JAR but still be invisible to the atlas.
+            def checkedSprites = [] as Set
+            def checkSprite = { String ref, String model ->
+                def sprite = ref.split(':', 2)[1]
+                assert sprite.startsWith('item/') || sprite.startsWith('block/') :
+                    "Sprite outside the item/block atlas: $ref in $model"
+                def png = assets + 'textures/' + sprite + '.png'
+                assert paths.contains(png) : "Missing sprite $png in $model"
+                if (checkedSprites.add(png)) {
+                    def image = jar.getInputStream(jar.getEntry(png)).withCloseable { ImageIO.read(it) }
+                    assert image != null : "Invalid PNG: $png"
+                }
+            }
             int recipes = 0
             int pairs = 0
             paths.findAll { it.endsWith('.json') }.each { path ->
@@ -38,7 +53,7 @@ tasks.register('resourceChecks') {
                         assert paths.contains(assets + 'models/' + file.parent.split(':')[1] + '.json')
                     file.textures?.values()?.each { ref ->
                         if (ref.startsWith('lolipickaxe:'))
-                            assert paths.contains(assets + 'textures/' + ref.split(':')[1] + '.png')
+                            checkSprite(ref, path)
                     }
                 }
                 if (path.startsWith(data + 'recipe/')) {
@@ -64,6 +79,10 @@ tasks.register('resourceChecks') {
                     file.rewards.recipes.each { id -> assert paths.contains(data + 'recipe/' + id.split(':')[1] + '.json') }
                 }
             }
+            assert checkedSprites && !paths.any {
+                it.startsWith(assets + 'textures/items/') || it.startsWith(assets + 'textures/blocks/')
+            }
+            println "Verified ${checkedSprites.size()} item and block sprites in the built JAR"
             assert recipes == 149 && pairs == 64
             assert (0..9).every { paths.contains(assets + "lolicards/${it}.png") }
             assert ['lolirecord','lolisuccess'].every { paths.contains(assets + 'sounds/' + it + '.ogg') }

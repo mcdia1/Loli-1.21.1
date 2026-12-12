@@ -1,8 +1,8 @@
 # LoliPickaxe Extended · Minecraft 1.21.1 / NeoForge
 
-基于 [IslenautsGK/LoliPickaxe 1.2.16f](https://github.com/IslenautsGK/LoliPickaxe/tree/c9a01e493cc7c8c265837b2d43f29a28a61d59fa) 的非官方移植。原作者 Is_GK。扩展版 2.1.0-extended，2026-12-12。
+基于 [IslenautsGK/LoliPickaxe 1.2.16f](https://github.com/IslenautsGK/LoliPickaxe/tree/c9a01e493cc7c8c265837b2d43f29a28a61d59fa) 的非官方移植。原作者 Is_GK。扩展版 2.1.1-extended，2026-12-12。
 
-[下载模组 JAR](./dist/LoliPickaxe-1.21.1-2.1.0-extended.jar) · [SHA-256](./dist/SHA256SUMS) · [祭坛图纸](./src/main/resources/assets/lolipickaxe/lolicards/1.png)
+[下载模组 JAR](./dist/LoliPickaxe-1.21.1-2.1.1-extended.jar) · [SHA-256](./dist/SHA256SUMS) · [祭坛图纸](./src/main/resources/assets/lolipickaxe/lolicards/1.png)
 
 ## 与 2.0.0 的区别
 
@@ -15,6 +15,8 @@
 - 增加纸片模型、十张创意栏卡片、PNG 预览和密码工作台配方接口。新增可配置的方向攻击距离和斜率、掉落保护时长、寻主范围、附魔与效果上限、储藏室堆叠、展示框比例和卡册轮播间隔。
 
 ## 安装
+
+本次补丁修复了物品和方块贴图在 1.21.1 图集中缺失的问题。升级时请移除旧版模组 JAR，再放入新文件。
 
 使用 Java 21、Minecraft **1.21.1** 和 NeoForge **21.1.268**。把上面的 JAR 放进 `mods`。联机时客户端和服务端均需安装相同版本。无需旧版 Forge、IC2、RF 或 JEI。请勿将源码包放进 `mods`。
 
