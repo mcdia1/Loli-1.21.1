@@ -37,7 +37,7 @@ final class Pickaxe extends Item {
     static boolean enabled(ItemStack stack, String key) {
         var tag = data(stack);
         return tag.contains(key) ? tag.getBoolean(key) : switch (key) {
-            case "auto", "thorns", "facing", "battery" -> true;
+            case "auto", "thorns", "facing", "battery", "show_invisible", "area" -> true;
             default -> false;
         };
     }
@@ -97,7 +97,7 @@ final class Pickaxe extends Item {
             var tag = data(stack);
             if (tag.hasUUID("owner")) {
                 Player owner = entity.level().getPlayerByUUID(tag.getUUID("owner"));
-                if (owner != null && !owner.isSpectator() && owner.isAlive() && entity.distanceToSqr(owner) <= 2500)
+                if (owner != null && !owner.isSpectator() && owner.isAlive() && Settings.OWNER_RANGE.get() > 0 && entity.distanceToSqr(owner) <= Math.pow(Settings.OWNER_RANGE.get(), 2))
                     entity.playerTouch(owner);
             }
         }
@@ -109,7 +109,7 @@ final class Pickaxe extends Item {
     }
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player user, InteractionHand hand) {
         ItemStack tool = user.getItemInHand(hand);
-        if (hand != InteractionHand.MAIN_HAND || user.isShiftKeyDown() && !full && QUARTZ.level(tool) == 0)
+        if (hand != InteractionHand.MAIN_HAND || user.isShiftKeyDown() && full && !enabled(tool, "area") || user.isShiftKeyDown() && !full && QUARTZ.level(tool) == 0)
             return InteractionResultHolder.pass(tool);
         if (user instanceof ServerPlayer player) {
             if (player.isShiftKeyDown()) {
@@ -126,16 +126,22 @@ final class Pickaxe extends Item {
         return InteractionResultHolder.sidedSuccess(tool, level.isClientSide);
     }
     @Override public boolean onLeftClickEntity(ItemStack stack, Player player, Entity target) {
-        if (!full || !(target instanceof Mob mob)) return false;
+        if (!full) return false;
+        if (target instanceof Player) {
+            if (player instanceof ServerPlayer source && target instanceof ServerPlayer other)
+                Combat.attackPlayer(source, other, true);
+            return true;
+        }
+        if (!(target instanceof Mob mob)) return false;
         if (player instanceof ServerPlayer server) Gameplay.strike(server, mob);
         return true;
     }
     @Override public boolean onDroppedByPlayer(ItemStack stack, Player player) {
-        if (!full || player.isCreative()) return true;
+        if (!full || player.isCreative() || Settings.DROP_TICKS.get() == 0) return true;
         var tag = data(stack);
         long now = player.level().getGameTime();
         long delta = now - tag.getLong("lastDrop");
-        boolean allowed = tag.contains("lastDrop") && delta >= 0 && delta <= 4;
+        boolean allowed = tag.contains("lastDrop") && delta >= 0 && delta <= Settings.DROP_TICKS.get();
         edit(stack, t -> {
             if (allowed) t.remove("lastDrop");
             else t.putLong("lastDrop", now);

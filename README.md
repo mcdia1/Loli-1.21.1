@@ -1,8 +1,18 @@
-# LoliPickaxe · Minecraft 1.21.1 / NeoForge
+# LoliPickaxe Extended · Minecraft 1.21.1 / NeoForge
 
-基于 [IslenautsGK/LoliPickaxe 1.2.16f](https://github.com/IslenautsGK/LoliPickaxe/tree/c9a01e493cc7c8c265837b2d43f29a28a61d59fa) 的非官方移植。原作者 Is_GK。移植版 2.0.0，2026-12-12。
+基于 [IslenautsGK/LoliPickaxe 1.2.16f](https://github.com/IslenautsGK/LoliPickaxe/tree/c9a01e493cc7c8c265837b2d43f29a28a61d59fa) 的非官方移植。原作者 Is_GK。扩展版 2.1.0-extended，2026-12-12。
 
-[下载模组 JAR](./dist/LoliPickaxe-1.21.1-2.0.0.jar) · [SHA-256](./dist/SHA256SUMS) · [祭坛图纸](./src/main/resources/assets/lolipickaxe/lolicards/1.png)
+[下载模组 JAR](./dist/LoliPickaxe-1.21.1-2.1.0-extended.jar) · [SHA-256](./dist/SHA256SUMS) · [祭坛图纸](./src/main/resources/assets/lolipickaxe/lolicards/1.png)
+
+## 与 2.0.0 的区别
+
+这是独立的 `extended-1.21.1` 分支。[原交付版本](https://github.com/mcdia1/Loli-1.21.1/tree/main) 保持不变。两版使用同一模组 ID，请只安装其中一个版本。扩展版使用新的网络协议，客户端和服务端须同时更新。
+
+- 手持氪金萝莉按 **N** 翻页设置。补充玩家伤害、范围攻击开关、非生物目标、击杀后处理、视觉迷惑、隐身生物轮廓和流体边框。玩家伤害默认关闭，遵守服务器 PvP、队伍和目标保护规则。范围攻击玩家还需启用“包括友好生物”。
+- **掉线打击**仅限已开放服务器中拥有 3 级权限的玩家。开启后，直接命中符合条件的玩家会将其移出服务器。该次命中不造成伤害。管理员还可用 `/loliattack kick <玩家>` 移出单个玩家。房主、同级或更高权限玩家、假玩家和操作者本人不受此指令影响。服务端公共配置的 `kickMessage` 可修改断线提示。
+- 断线画面新增本地“退出游戏”按钮。玩家本人点击、二次确认后正常退出 Minecraft，也可取消或返回服务器列表。服务器无法代为确认。模组没有强制关闭远端进程、卡死客户端或蓝屏功能。
+- **缴械、清空、伊邪那美和灵魂超度**均默认关闭，使用时校验 3 级管理权限。击败玩家时，缴械会掉落随身物品。**清空会永久删除角色背包、装备和末影箱内容，即使已开启死亡不掉落，并且优先于缴械。** 伊邪那美改为重置个人重生点并在下次重生清零经验。灵魂超度改为下次重生转入旁观模式，可以用 `/gamemode survival <玩家>` 恢复。本版不禁用玩家存档读写，不制造永久死亡循环。
+- 增加纸片模型、十张创意栏卡片、PNG 预览和密码工作台配方接口。新增可配置的方向攻击距离和斜率、掉落保护时长、寻主范围、附魔与效果上限、储藏室堆叠、展示框比例和卡册轮播间隔。
 
 ## 安装
 
@@ -49,14 +59,20 @@
 
 - 在同一水平面按图纸摆出 63 × 63 祭坛，空白处留空气，持任一工具右键中心召唤。创造模式且拥有 2 级权限时可空手潜行右键中心祭坛生成图案，需要范围内区块已加载且没有杂物。召唤物会主动攻击，可用 `lolipickaxe:loli_dispersal` 右键解除。
 - 生物默认有 10% 概率掉落卡片、1% 概率掉落卡册，苦力怕还有 0.1% 概率掉落唱片。主手持卡片或卡册右键查看，卡册用左右方向键切换。卡册放进展示框后每 100 tick 轮换，唱片可放入唱片机。
-- 网络卡片只保存 HTTPS 链接，点击打开且确认后使用浏览器查看，不会自动下载任意地址的图片。
+- 网络卡片可以保存 HTTPS 链接，确认后可在游戏内预览 PNG 或在浏览器中打开。游戏内预览只接受直链，最多 8 MiB，宽高各不超过 4096，总像素不超过 8388608。图片网站会看到查看者的 IP 地址。展示框只使用本机最近确认加载的图片，离开服务器时释放缓存。
 - 管理员可用 `/loli listValue` 查看配置，例如 `/loli maxMiningRadius 3`。世界服务端配置文件为 `lolipickaxe-server.toml`。密码工作台使用服务端 `config/lolipickaxe-common.toml` 中的 `workbenchCode`，默认留空后确认即可。这里填游戏内口令，请勿使用真实账户密码。
+
+### 其他设置
+
+- `/loli listFlag` 列出项目，`/loli listValue` 显示数值。执行 `/loli altarModel 1` 可切换至纸片模型，0 为原版模型。`/loli largeStacks false` 停止自动扩充堆叠，保留已有储量。
+- `config/lolipickaxe-common.toml` 中的 `teleportDimensionBlacklist` 用逗号分隔目标维度，例如 `minecraft:the_end,minecraft:the_nether`。
+- 第三方 NeoForge 模组可以在公共初始化时调用 [PasswordRecipes.register](src/main/java/com/anotherstar/lolipickaxe/PasswordRecipes.java)。回调接收九格输入快照、服务端玩家和游戏内口令。返回非空物品以匹配配方，每个非空格消耗一件，支持容器返还。未匹配时使用普通工作台配方。若需按配方分别检查口令，请将 `workbenchCode` 留空。
 
 ## 移植范围与兼容性
 
 - 用 NeoForge 事件、数据组件、数据包、SavedData 和能量能力替代旧版 Forge CoreMod、元数据和 IC2/RF 接口。升级材料以独立注册 ID 表示等级。旧版世界、物品 NBT 和第三方密码配方接口没有自动迁移。
-- 使用上游原版实体的模型几何和材质。其他模型资源随包保留，未接入旧版外部女仆、纸片和 OBJ 渲染模式。原仓库密码配方注册表为空，本版密码工作台验证后使用标准合成配方。
-- 不包含强制退出、卡死、蓝屏、清空玩家背包或封禁玩家的行为。三种旧 TNT 保留 ID 与配方，用打火石触发游戏内彩色粒子。战斗、防护遵循游戏事件，不保证对其他模组的特殊实体或特殊伤害有效。
+- 使用上游原版实体的模型几何和材质。另提供纸片模式。旧版外部女仆和 OBJ 渲染模式未接入，原有 OBJ 资源随包保留。旧版 Forge 扩展需要按新版接口重新编译。
+- 三种旧 TNT 保留 ID 与配方，用打火石触发游戏内彩色粒子。战斗、防护遵循游戏事件，不保证对其他模组的特殊实体或特殊伤害有效。
 - 只做了编译、独立逻辑测试和成品资源校验。没有运行 Minecraft 客户端或服务端，尚未验证实际加载、渲染和联机行为。
 
 ## 从源码构建

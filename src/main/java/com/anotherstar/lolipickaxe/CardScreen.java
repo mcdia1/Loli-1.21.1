@@ -42,12 +42,16 @@ final class CardScreen extends Screen {
 
     static void frame(RenderItemInFrameEvent e) {
         var stack = e.getItemStack();
-        if (!stack.is(CARD.get()) && !stack.is(ALBUM.get())) return;
+        boolean online = stack.is(ONLINE.get()) && OnlineCardScreen.loaded(Pickaxe.data(stack).getString("url"));
+        if (!online && !stack.is(CARD.get()) && !stack.is(ALBUM.get())) return;
         e.setCanceled(true);
-        int index = stack.is(ALBUM.get()) ? 2 + (e.getItemFrameEntity().tickCount / 100) % 8 :
+        int index = stack.is(ALBUM.get()) ? 2 + (e.getItemFrameEntity().tickCount / Settings.ALBUM_TICKS.get()) % 8 :
             Math.clamp(Pickaxe.data(stack).getInt("picture"), 0, 9);
-        float x = .46F * Math.min(1, ASPECT[index]), y = .46F * Math.min(1, 1/ASPECT[index]);
-        var buffer = e.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(art(index)));
+        float aspect = online ? OnlineCardScreen.aspect() : ASPECT[index];
+        var location = online ? OnlineCardScreen.texture() : art(index);
+        float scale = .46F * Settings.FRAME_SCALE.get()/100F;
+        float x = scale * Math.min(1, aspect), y = scale * Math.min(1, 1/aspect);
+        var buffer = e.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(location));
         var pose = e.getPoseStack().last();
         vertex(buffer, pose, -x, -y, 0, 1, e.getPackedLight());
         vertex(buffer, pose, x, -y, 1, 1, e.getPackedLight());

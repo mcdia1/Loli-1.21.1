@@ -78,7 +78,14 @@ public final class LoliPickaxe {
                 out.accept(SMALL);
                 out.accept(UpgradeRecipe.maxed(params.holders()));
                 out.accept(UpgradeRecipe.ultimate(SMALL.toStack(), params.holders()));
-                ITEMS.getEntries().stream().map(Supplier::get).filter(i -> !(i instanceof Addon.Material || i instanceof Pickaxe)).forEach(out::accept);
+                ITEMS.getEntries().stream().map(Supplier::get)
+                    .filter(i -> i != CARD.get() && !(i instanceof Addon.Material || i instanceof Pickaxe)).forEach(out::accept);
+                for (int i = 0; i < 10; i++) {
+                    int picture = i;
+                    var card = CARD.toStack();
+                    Pickaxe.edit(card, tag -> tag.putInt("picture", picture));
+                    out.accept(card);
+                }
             }).build());
         TABS.register("addons", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.loliRecipe"))
             .icon(() -> Addon.COAL.item(1).getDefaultInstance())
@@ -98,6 +105,7 @@ public final class LoliPickaxe {
             e.registerItem(Capabilities.EnergyStorage.ITEM, (stack, context) -> BATTERY, FULL.get()));
         bus.addListener(Actions::register);
         NeoForge.EVENT_BUS.register(Gameplay.class);
+        NeoForge.EVENT_BUS.register(Combat.class);
         NeoForge.EVENT_BUS.register(Mining.class);
         NeoForge.EVENT_BUS.register(Interactions.class);
     }

@@ -65,13 +65,10 @@ public final class Interactions {
     static void bench(ServerPlayer player, BlockPos pos, String code) {
         var level = player.serverLevel();
         if (!player.canInteractWithBlock(pos, 0) || !level.getBlockState(pos).is(BENCH.get())
-            || !level.mayInteract(player, pos) || !Settings.BENCH_CODE.get().equals(code)) return;
+            || !level.mayInteract(player, pos) || !Settings.BENCH_CODE.get().isEmpty() && !Settings.BENCH_CODE.get().equals(code)) return;
         var access = ContainerLevelAccess.create(level, pos);
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new CraftingMenu(id, inventory, access) {
-            @Override public boolean stillValid(Player user) {
-                return stillValid(access, user, BENCH.get());
-            }
-        }, BENCH.get().getName()));
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) ->
+            new PasswordMenu(id, player, access, code), BENCH.get().getName()));
     }
 
     private static boolean altar(ServerPlayer player, BlockPos center, boolean build) {

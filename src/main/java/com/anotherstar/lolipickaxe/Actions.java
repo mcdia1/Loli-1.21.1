@@ -20,12 +20,13 @@ record Actions(String action, String value, int number, BlockPos pos) implements
     static final StreamCodec<FriendlyByteBuf, Actions> CODEC = StreamCodec.composite(
         ByteBufCodecs.stringUtf8(32), Actions::action, ByteBufCodecs.stringUtf8(512), Actions::value,
         ByteBufCodecs.VAR_INT, Actions::number, BlockPos.STREAM_CODEC, Actions::pos, Actions::new);
-    static final List<String> OPTIONS = List.of("auto", "force", "thorns", "passive", "aura", "facing", "reach", "battery");
+    static final List<String> OPTIONS = List.of("auto", "force", "thorns", "passive", "aura", "facing", "reach", "battery",
+        "area", "entities", "remove", "pvp", "invisible", "show_invisible", "liquids");
 
     @Override public Type<Actions> type() { return TYPE; }
 
     static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(TYPE, CODEC, (message, context) -> {
+        event.registrar("2").playToServer(TYPE, CODEC, (message, context) -> {
             if (context.player() instanceof ServerPlayer p && p.isAlive() && !p.isSpectator()) message.handle(p);
         });
     }
@@ -56,11 +57,11 @@ record Actions(String action, String value, int number, BlockPos pos) implements
             if (pages > 0) Storage.open(player, tool, PortRules.nextPage(view.page, number, pages));
             return;
         }
-        if (action.equals("settings") && OPTIONS.contains(value) && (pick.full || value.equals("auto"))) {
-            if (value.equals("reach")) Pickaxe.edit(tool, t -> t.putInt(value, (t.getInt(value) + 5) % 25));
+        if (action.equals("settings") && (OPTIONS.contains(value) || Combat.ADMIN.contains(value) && player.hasPermissions(3))
+            && (pick.full || value.equals("auto"))) {
+            if (value.equals("reach")) Pickaxe.edit(tool, t -> t.putInt(value, Math.clamp(number, 0, Settings.MAX_REACH.get())));
             else {
-                boolean enabled = Pickaxe.enabled(tool, value);
-                Pickaxe.edit(tool, t -> t.putBoolean(value, !enabled));
+                Pickaxe.edit(tool, t -> t.putBoolean(value, number == 1));
             }
             return;
         }
@@ -68,14 +69,15 @@ record Actions(String action, String value, int number, BlockPos pos) implements
         switch (action) {
             case "attack" -> {
                 if (Pickaxe.enabled(tool, "facing") && !player.getCooldowns().isOnCooldown(tool.getItem())) {
-                    Gameplay.attack(player, Settings.AOE.get(), true);
+                    Gameplay.attack(player, Settings.FACING.get(), true);
                     player.getCooldowns().addCooldown(tool.getItem(), 4);
                 }
             }
             case "teleport" -> teleport(player, tool);
             case "enchant", "potion" -> {
                 var key = ResourceLocation.tryParse(value);
-                if (key == null || number < 0 || number > 32) return;
+                int max = action.equals("enchant") ? Settings.ENCHANT_LIMIT.get() : Settings.EFFECT_LIMIT.get();
+                if (key == null || number < 0 || number > max) return;
                 if (action.equals("enchant")) {
                     player.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(key)
                         .ifPresent(holder -> EnchantmentHelper.updateEnchantments(tool, mutable -> mutable.set(holder, number)));
@@ -97,7 +99,9 @@ record Actions(String action, String value, int number, BlockPos pos) implements
         var target = player.server.getLevel(ResourceKey.create(Registries.DIMENSION, location));
         var dest = number == 1 ? player.blockPosition().offset(pos) : pos;
         int limit = Settings.DISTANCE.get();
-        if (target == null || target != player.level() && !Settings.CROSS.get() || limit == 0
+        boolean blocked = Arrays.stream(Settings.BLOCKED.get().split(",")).map(String::strip)
+            .anyMatch(name -> name.equals(location.toString()));
+        if (blocked || target == null || target != player.level() && !Settings.CROSS.get() || limit == 0
             || !dest.closerThan(player.blockPosition(), limit + .01) || !target.isInWorldBounds(dest)
             || !target.getWorldBorder().isWithinBounds(dest)) {
             player.displayClientMessage(text("deny"), true);

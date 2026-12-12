@@ -31,6 +31,7 @@ public final class Client {
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(LOLI.get(), LoliModel.Renderer::new));
         bus.addListener((RegisterMenuScreensEvent e) -> e.register(STORAGE.get(), StorageScreen::new));
         NeoForge.EVENT_BUS.register(Client.class);
+        NeoForge.EVENT_BUS.register(ClientExtras.class);
         NeoForge.EVENT_BUS.addListener(CardScreen::frame);
     }
 
@@ -41,6 +42,11 @@ public final class Client {
     static void send(String action, String value, int number, BlockPos pos) {
         PacketDistributor.sendToServer(new Actions(action, value, number, pos));
     }
+    @SubscribeEvent
+    public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        OnlineCardScreen.clear();
+    }
+
     @SubscribeEvent
     public static void keys(ClientTickEvent.Post e) {
         var mc = Minecraft.getInstance();

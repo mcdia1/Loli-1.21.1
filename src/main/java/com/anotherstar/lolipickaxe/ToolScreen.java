@@ -43,21 +43,7 @@ final class ToolScreen extends Screen {
         var stack = minecraft.player.getMainHandItem();
         int x = width/2-110, y = height/2-78;
         switch (action) {
-            case "settings" -> {
-                for (String key : Actions.OPTIONS) {
-                    if (!stack.is(FULL.get()) && !key.equals("auto")) continue;
-                    boolean reach = key.equals("reach");
-                    int current = levels.computeIfAbsent(key, k -> reach ? Pickaxe.data(stack).getInt(k)
-                        : Pickaxe.enabled(stack, k) ? 1 : 0);
-                    button(option(key, current), x, y, 220, b -> {
-                        int next = reach ? (levels.get(key)+5)%25 : 1-levels.get(key);
-                        levels.put(key, next);
-                        b.setMessage(option(key, next));
-                        Client.send(action, key, next, pos);
-                    });
-                    y += 20;
-                }
-            }
+            case "settings" -> settings(stack, x, y);
             case "enchant", "potion" -> selector(stack, x, y);
             case "teleport" -> {
                 var dim = field(x, y+12, 220, minecraft.level.dimension().location().toString());
@@ -90,13 +76,65 @@ final class ToolScreen extends Screen {
                     Client.send(action, entry.getValue(), 0, pos);
                     onClose();
                 });
-                if (link) button(Component.translatable("chat.link.open"), x, y+90, 220, b -> {
+                if (link) button(text("preview"), x, y+90, 108, b -> {
+                    var url = entry.getValue();
+                    if (!Actions.validLink(url)) { invalid = true; return; }
+                    String host = java.net.URI.create(url).getHost();
+                    minecraft.setScreen(new ConfirmScreen(confirmed -> {
+                        if (confirmed) minecraft.setScreen(new OnlineCardScreen(url));
+                        else minecraft.setScreen(this);
+                    }, text("preview"), text("preview_confirm", host)));
+                });
+                if (link) button(Component.translatable("chat.link.open"), x+112, y+90, 108, b -> {
                     if (Actions.validLink(entry.getValue())) ConfirmLinkScreen.confirmLinkNow(this, entry.getValue(), false);
                     else invalid = true;
                 });
             }
         }
         button(CommonComponents.GUI_BACK, x, height/2+82, 220, b -> onClose());
+    }
+
+    private void settings(ItemStack stack, int x, int y) {
+        var keys = new ArrayList<String>();
+        if (stack.is(FULL.get())) {
+            keys.addAll(Actions.OPTIONS);
+            if (minecraft.player.hasPermissions(3)) keys.addAll(Combat.ADMIN);
+        } else keys.add("auto");
+        int pages = (keys.size()+5)/6;
+        page = Math.floorMod(page, pages);
+        for (int i = page*6; i < Math.min(keys.size(), page*6+6); i++) {
+            String key = keys.get(i);
+            boolean reach = key.equals("reach");
+            int current = levels.computeIfAbsent(key, k -> reach ? Pickaxe.data(stack).getInt(k)
+                : Pickaxe.enabled(stack, k) ? 1 : 0);
+            int row = y + (i%6)*22;
+            var button = button(option(key, current), x, row, 220, b -> {
+                int max = Settings.MAX_REACH.get();
+                int next = reach ? (levels.get(key) >= max ? 0 : Math.min(max, levels.get(key)+5)) : 1-levels.get(key);
+                if (Combat.ADMIN.contains(key) && next == 1) {
+                    minecraft.setScreen(new ConfirmScreen(yes -> {
+                        if (yes) apply(key, next);
+                        minecraft.setScreen(this);
+                    }, text(key), text(key + "_help")));
+                } else {
+                    apply(key, next);
+                    b.setMessage(option(key, next));
+                }
+            });
+            if (Combat.ADMIN.contains(key)) button.setTooltip(Tooltip.create(text(key + "_help")));
+        }
+        if (pages > 1) navigation(x, y, pages);
+    }
+
+    private void navigation(int x, int y, int pages) {
+        button(Component.literal("‹"), x, y+134, 60, b -> { page = Math.floorMod(page-1, pages); rebuildWidgets(); });
+        button(Component.literal((page+1) + " / " + pages), x+62, y+134, 96, b -> {}).active = false;
+        button(Component.literal("›"), x+160, y+134, 60, b -> { page = (page+1)%pages; rebuildWidgets(); });
+    }
+
+    private void apply(String key, int next) {
+        levels.put(key, next);
+        Client.send(action, key, next, pos);
     }
 
     private Component option(String key, int state) {
@@ -134,16 +172,14 @@ final class ToolScreen extends Screen {
                     b -> change(key, name, value, levels.get(key) + sign * (hasShiftDown() ? 8 : 1)));
             }
         }
-        button(Component.literal("‹"), x, y+134, 60, b -> { page = Math.floorMod(page-1, pages); rebuildWidgets(); });
-        button(Component.literal((page+1) + " / " + pages), x+62, y+134, 96, b -> {}).active = false;
-        button(Component.literal("›"), x+160, y+134, 60, b -> { page = (page+1)%pages; rebuildWidgets(); });
+        navigation(x, y, pages);
     }
 
     private Component label(Component name, String key) {
         return name.copy().append("  " + levels.get(key));
     }
     private void change(String key, Component name, Button button, int amount) {
-        int next = Math.clamp(amount, 0, 32);
+        int next = Math.clamp(amount, 0, action.equals("enchant") ? Settings.ENCHANT_LIMIT.get() : Settings.EFFECT_LIMIT.get());
         levels.put(key, next);
         button.setMessage(label(name, key));
         Client.send(action, key, next, pos);

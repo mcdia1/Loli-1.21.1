@@ -9,18 +9,21 @@ import net.minecraft.util.Mth;
 
 // Geometry and texture coordinates ported from Is_GK's ModelLoli.
 final class LoliModel extends HierarchicalModel<LoliMob> {
-    private final ModelPart root = layer().bakeRoot();
+    private final ModelPart normal = layer().bakeRoot();
+    private final ModelPart paper = paperLayer().bakeRoot();
+    private static boolean paperMode() { return Settings.SPEC.isLoaded() && Settings.MODEL.get() == 1; }
 
     static final class Renderer extends MobRenderer<LoliMob, LoliModel> {
         Renderer(EntityRendererProvider.Context context) { super(context, new LoliModel(), .35F); }
         @Override public ResourceLocation getTextureLocation(LoliMob mob) {
-            return LoliPickaxe.id("textures/entities/loli.png");
+            return LoliPickaxe.id(paperMode() ? "textures/entities/paper_loli.png" : "textures/entities/loli.png");
         }
     }
 
-    @Override public ModelPart root() { return root; }
+    @Override public ModelPart root() { return paperMode() ? paper : normal; }
 
     @Override public void setupAnim(LoliMob mob, float swing, float amplitude, float age, float yaw, float pitch) {
+        var root = root();
         float step = Mth.cos(swing) * amplitude * 1.5F;
         root.getChild("leftArm").xRot = -step;
         root.getChild("rightArm").xRot = step;
@@ -28,6 +31,24 @@ final class LoliModel extends HierarchicalModel<LoliMob> {
         root.getChild("rightLeg").xRot = -step;
         root.getChild("head").xRot = pitch * Mth.DEG_TO_RAD;
         root.getChild("head").yRot = yaw * Mth.DEG_TO_RAD;
+    }
+
+    private static LayerDefinition paperLayer() {
+        var mesh = new MeshDefinition();
+        var model = mesh.getRoot();
+        model.addOrReplaceChild("leftLeg", CubeListBuilder.create()
+            .texOffs(18, 0).addBox(-1.5F, 0.0F, 0.0F, 3, 7, 0), PartPose.offset(1.5F, 17.0F, 0.0F));
+        model.addOrReplaceChild("rightLeg", CubeListBuilder.create()
+            .texOffs(12, 0).addBox(-1.5F, 0.0F, 0.0F, 3, 7, 0), PartPose.offset(-1.5F, 17.0F, 0.0F));
+        model.addOrReplaceChild("body", CubeListBuilder.create()
+            .texOffs(0, 0).addBox(-3.0F, -5.0F, 0.0F, 6, 8, 0), PartPose.offset(0.0F, 14.0F, 0.0F));
+        model.addOrReplaceChild("head", CubeListBuilder.create()
+            .texOffs(0, 8).addBox(-3.0F, -6.0F, 0.0F, 6, 6, 0), PartPose.offset(0.0F, 9.0F, 0.0F));
+        model.addOrReplaceChild("leftArm", CubeListBuilder.create()
+            .texOffs(28, 0).addBox(0.0F, 0.0F, 0.0F, 2, 8, 0), PartPose.offset(3.0F, 9.0F, 0.0F));
+        model.addOrReplaceChild("rightArm", CubeListBuilder.create()
+            .texOffs(24, 0).addBox(-2.0F, 0.0F, 0.0F, 2, 8, 0), PartPose.offset(-3.0F, 9.0F, 0.0F));
+        return LayerDefinition.create(mesh, 32, 32);
     }
 
     private static LayerDefinition layer() {

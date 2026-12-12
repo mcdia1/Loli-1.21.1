@@ -60,12 +60,12 @@ final class Storage extends SavedData {
         Page() { super(SIZE); }
 
         ItemStack insert(ItemStack stack, boolean compress) {
-            if (!compress || !stack.isStackable()) return addItem(stack);
+            if (!compress || !Settings.COMPRESS.get() || !stack.isStackable()) return addItem(stack);
             ItemStack remaining = stack.copy();
             for (int i = 0; i < SIZE; i++) {
                 var existing = getItem(i);
                 if (!ItemStack.isSameItemSameComponents(existing, stack)) continue;
-                int amount = PortRules.accepted(remaining.getCount(), existing.getCount(), extra[i]);
+                int amount = PortRules.accepted(remaining.getCount(), existing.getCount(), extra[i], Settings.STACK_SIZE.get());
                 if (amount <= 0) continue;
                 int shown = Math.min(existing.getMaxStackSize() - existing.getCount(), amount);
                 existing.grow(shown);

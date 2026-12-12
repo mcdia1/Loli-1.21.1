@@ -39,7 +39,7 @@ public final class Gameplay {
         if (tool.full || speed > 0) event.addModifier(Attributes.ATTACK_SPEED,
             new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, tool.full ? 32 : 1 << speed,
                 AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
-        int reach = Math.clamp(Pickaxe.data(stack).getInt("reach"), 0, 20);
+        int reach = Math.clamp(Pickaxe.data(stack).getInt("reach"), 0, Settings.SPEC.isLoaded() ? Settings.MAX_REACH.get() : 20);
         if (tool.full && reach > 0) event.addModifier(Attributes.BLOCK_INTERACTION_RANGE,
             new AttributeModifier(id("reach"), reach, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
     }
@@ -53,7 +53,7 @@ public final class Gameplay {
             event.setCanPickup(TriState.FALSE);
     }
 
-    private static ItemStack carried(Player player) {
+    static ItemStack carried(Player player) {
         var inv = player.getInventory();
         ItemStack small = ItemStack.EMPTY;
         for (int i = 0; i < inv.getContainerSize(); i++) {
@@ -103,7 +103,7 @@ public final class Gameplay {
             for (var key : effects.getAllKeys()) {
                 var location = ResourceLocation.tryParse(key);
                 if (location != null) BuiltInRegistries.MOB_EFFECT.getHolder(location)
-                    .ifPresent(holder -> effect(player, holder, Math.clamp(effects.getInt(key), 1, 32)));
+                    .ifPresent(holder -> effect(player, holder, Math.clamp(effects.getInt(key), 1, Settings.EFFECT_LIMIT.get())));
             }
         }
         int glow = full ? 0 : GLOW.level(stack);
@@ -113,7 +113,7 @@ public final class Gameplay {
     }
 
     private static void effect(Player player, Holder<MobEffect> effect, int level) {
-        if (!effect.value().isInstantenous()) player.addEffect(new MobEffectInstance(effect, 410, level-1, false, false));
+        if (!effect.value().isInstantenous()) player.addEffect(new MobEffectInstance(effect, Settings.EFFECT_TICKS.get(), level-1, false, false));
     }
 
     @SubscribeEvent
@@ -124,6 +124,9 @@ public final class Gameplay {
         boolean full = stack.is(FULL.get());
         if (full || player.getRandom().nextInt(10) < COAL.level(stack)
             || FLY.level(stack) > 0 && event.getSource().is(DamageTypeTags.IS_FALL)) event.setCanceled(true);
+        if (full && event.getSource().getEntity() instanceof ServerPlayer attacker && attacker != player
+                && player.getMainHandItem() == stack && Pickaxe.enabled(stack, "thorns"))
+            Combat.attackPlayer(player, attacker, false);
         if (event.getSource().getEntity() instanceof Mob mob && mob.isAlive() && COUNTERING.add(player)) {
             try {
                 if (full && Pickaxe.enabled(stack, "thorns")) strike(player, mob);
@@ -148,19 +151,38 @@ public final class Gameplay {
     static void strike(ServerPlayer player, Mob mob) {
         if (mob.isAlive() && !(mob instanceof LoliMob)) {
             mob.invulnerableTime = 0;
-            mob.hurt(player.damageSources().playerAttack(player), Float.MAX_VALUE);
+            boolean hit = mob.hurt(player.damageSources().playerAttack(player), Float.MAX_VALUE);
+            if (hit && mob.isAlive() && Pickaxe.enabled(player.getMainHandItem(), "remove")) mob.kill();
         }
     }
     static int attack(ServerPlayer player, int range, boolean facing) {
         var stack = player.getMainHandItem();
         boolean full = stack.is(FULL.get());
         boolean passive = full && Pickaxe.enabled(stack, "passive");
+        boolean all = full && Pickaxe.enabled(stack, "entities");
+        double slope = Settings.SLOPE.get();
         int hits = 0;
-        for (var mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(range))) {
-            if (!mob.isAlive() || mob instanceof LoliMob || mob.isAlliedTo(player) || !passive && !(mob instanceof Enemy)) continue;
-            if (facing && player.getLookAngle().dot(mob.getBoundingBox().getCenter().subtract(player.getEyePosition()).normalize()) < .995) continue;
-            if (full) strike(player, mob);
-            else mob.hurt(player.damageSources().playerAttack(player), (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        for (var target : player.level().getEntities(player, player.getBoundingBox().inflate(range))) {
+            if (!target.isAlive() || target instanceof LoliMob || target.isAlliedTo(player)) continue;
+            if (facing) {
+                var delta = target.getBoundingBox().getCenter().subtract(player.getEyePosition());
+                double along = player.getLookAngle().dot(delta);
+                if (along <= 0 || delta.lengthSqr() > range * range ||
+                    delta.lengthSqr() - along * along > Math.pow(1 + target.getBbWidth()/2 + slope * along, 2)) continue;
+            }
+            if (target instanceof ServerPlayer other) {
+                if (full && passive && Combat.attackPlayer(player, other, false)) hits++;
+                continue;
+            }
+            if (target instanceof Player) continue;
+            if (target instanceof Mob mob) {
+                if (!passive && !(mob instanceof Enemy)) continue;
+                if (full) strike(player, mob);
+                else mob.hurt(player.damageSources().playerAttack(player), (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+            } else if (all) {
+                if (target.isVehicle() || target.isPassenger()) continue;
+                if (!target.hurt(player.damageSources().playerAttack(player), Float.MAX_VALUE)) continue;
+            } else continue;
             hits++;
         }
         return hits;

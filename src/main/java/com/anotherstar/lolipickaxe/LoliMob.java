@@ -27,7 +27,11 @@ public final class LoliMob extends PathfinderMob {
     @Override public void aiStep() {
         super.aiStep();
         var target = getTarget();
-        if (!level().isClientSide && target != null && tickCount % 40 == 0 && distanceToSqr(target) > 144)
+        if (!level().isClientSide && tickCount % 20 == 0) {
+            var speed = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            if (speed != null) speed.setBaseValue(Settings.SPEED.get());
+        }
+        if (!level().isClientSide && Settings.TELEPORT.get() && target != null && tickCount % 40 == 0 && distanceToSqr(target) > 144)
             randomTeleport(target.getX()+2, target.getY()+1, target.getZ(), true);
     }
 }
